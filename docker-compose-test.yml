@@ -4,7 +4,7 @@ services:
   vote:
     build: ./services/vote
     ports:
-      - "8080:80"
+      - "8090:80"
     environment:
       - OPTION_A=Cats
       - OPTION_B=Dogs
