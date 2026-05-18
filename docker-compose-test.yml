@@ -1,0 +1,43 @@
+version: '3'
+
+services:
+  vote:
+    build: ./services/vote
+    ports:
+      - "8080:80"
+    environment:
+      - OPTION_A=Cats
+      - OPTION_B=Dogs
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  worker:
+    build: ./services/worker
+    environment:
+      - ConnectionString=Server=db;Database=votes;Username=postgres;Password=postgres;
+    depends_on:
+      - redis
+      - db
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=votes
+    ports:
+      - "5432:5432"
+
+  result:
+    build: ./services/result
+    ports:
+      - "8081:4000"
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@db/votes
+    depends_on:
+      - db
